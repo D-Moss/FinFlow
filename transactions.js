@@ -1,4 +1,3 @@
-
 // =====================================
 // FINFLOW - TRANSACTIONS
 // =====================================
@@ -154,19 +153,6 @@ document.addEventListener("DOMContentLoaded", () => {
             notification.hidden = true;
 
         }, 4500);
-
-    }
-
-
-    // =====================================
-    // AUTOMATIC FOOTER YEAR
-    // =====================================
-
-    const footerYear = getElement("currentYear");
-
-    if (footerYear) {
-
-        footerYear.textContent = currentYear;
 
     }
 
