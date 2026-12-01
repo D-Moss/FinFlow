@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", () => {
 
     const months = [
@@ -12,9 +11,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const monthlyTableBody = document.getElementById("monthlyTableBody");
 
     const currentYear = new Date().getFullYear();
-
-    // FOOTER YEAR
-    document.getElementById("currentYear").textContent = currentYear;
 
     // REPORTING YEAR OPTIONS
     for (let year = currentYear; year >= currentYear - 10; year--) {
@@ -230,12 +226,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("printReportBtn").addEventListener("click", () => {
         window.print();
     });
-
-    // LOGOUT PLACEHOLDER
-    // Authentication handling will be connected later.
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-        alert("Logout functionality will be connected to authentication.");
-    });
+    
 
     // INITIAL LOAD
     annualPeriodLabel.textContent = reportingYear.value;
