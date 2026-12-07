@@ -13,6 +13,13 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-auth.js";
 
 
+import {
+    getFirestore,
+    doc,
+    getDoc
+} from "https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js";
+
+
 const firebaseConfig = {
     apiKey: "AIzaSyDo6nsRPV11dUZ1mJC_r-k5JMwatoyAzi0",
     authDomain: "finflow-b060b.firebaseapp.com",
@@ -24,6 +31,34 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getFirestore(app);
+
+
+async function getUserProfile(user) {
+
+    if (!user) return null;
+
+    const userRef = doc(db, "users", user.uid);
+    const userSnapshot = await getDoc(userRef);
+
+    if (!userSnapshot.exists()) {
+        throw new Error("User profile not found.");
+    }
+
+    const profile = userSnapshot.data();
+
+    if (!["admin", "client"].includes(profile.role)) {
+        throw new Error("Invalid user role.");
+    }
+
+    return {
+        uid: user.uid,
+        email: user.email,
+        displayName: profile.displayName,
+        role: profile.role
+    };
+
+}
 
 
 /* =========================================
@@ -46,12 +81,44 @@ const logoutBtn = document.getElementById("logoutBtn");
 
 // Check whether the user is authenticated
 if (isProtectedPage) {
-    onAuthStateChanged(auth, user => {
+    onAuthStateChanged(auth, async user => {
+
+        window.finflowUser = null;
+
         if (!user) {
             window.location.replace("index.html");
+            return;
         }
-    });
 
+        try {
+
+            const profile = await getUserProfile(user);
+
+            window.finflowUser = profile;
+
+            console.log("FinFlow user role:", profile.role);
+
+            window.dispatchEvent(
+                new CustomEvent("finflowUserReady", {
+                    detail: profile
+                })
+            );
+
+        } catch (error) {
+
+            console.error("User profile error:", error);
+
+            alert("Unable to load your user profile.");
+
+            try {
+                await signOut(auth);
+            } finally {
+                window.location.replace("index.html");
+            }
+
+        }
+
+    });
     // Recheck authentication when using browser history
     window.addEventListener("pageshow", async () => {
         await auth.authStateReady();
